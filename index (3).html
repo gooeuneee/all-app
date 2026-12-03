@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>웹 앱 모음 · 날씨 · 길찾기 · 경복궁</title>
+<style>
+  :root { --bg:#f3f5f9; --card:#fff; --text:#1b2430; --muted:#5d6b7c; --accent:#2f6fed; --border:#dbe2ec; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#10161f; --card:#1a222e; --text:#eaf0f8; --muted:#9aa8ba; --accent:#6b9bff; --border:#2c3849; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin:0; height:100vh; height:100dvh; display:flex; flex-direction:column; background:var(--bg); color:var(--text);
+         font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif; line-height:1.5; }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; padding:10px 16px; background:var(--card); border-bottom:1px solid var(--border); }
+  .title { margin:0; font-size:1.1rem; }
+  .title a { color:inherit; text-decoration:none; }
+  nav { display:flex; flex-wrap:wrap; gap:6px; }
+  nav a { padding:7px 14px; border:1px solid var(--border); border-radius:999px; color:var(--text); text-decoration:none; font-size:.9rem; }
+  nav a[aria-current="page"] { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .newtab { margin-left:auto; font-size:.85rem; color:var(--accent); }
+  main { flex:1; min-height:0; display:flex; flex-direction:column; }
+  #home { overflow:auto; padding:40px 16px; }
+  .wrap { max-width:960px; margin:0 auto; }
+  .wrap h2 { margin:0 0 4px; font-size:1.5rem; }
+  .wrap > p { margin:0 0 24px; color:var(--muted); }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+  .card { display:flex; flex-direction:column; gap:8px; padding:24px; background:var(--card); border:1px solid var(--border); border-radius:18px;
+          color:var(--text); text-decoration:none; }
+  .card:hover, .card:focus-visible { border-color:var(--accent); }
+  .card .icon { font-size:2.8rem; }
+  .card strong { font-size:1.15rem; }
+  .card span.desc { color:var(--muted); font-size:.9rem; flex:1; }
+  .card span.go { color:var(--accent); font-weight:700; font-size:.9rem; }
+  #viewer { flex:1; min-height:0; }
+  #viewer iframe { display:block; width:100%; height:100%; border:0; background:#fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1 class="title"><a href="#home">웹 앱 모음</a></h1>
+  <nav aria-label="앱 메뉴">
+    <a href="#home" data-id="home">🏠 홈</a>
+    <a href="./weather_step06/weather-app-integrated.html" data-id="weather">🌤️ 날씨</a>
+    <a href="#./Seoul_GoogleMaps_GPS_Navigation.html/Seoul_GoogleMaps_GPS_Navigation.html" data-id="map">🗺️ 길찾기</a>
+    <a href="#./경복궁앱/Gyeongbokgoong.html" data-id="palace">🏯 경복궁</a>
+  </nav>
+  <a class="newtab" id="newtab" target="_blank" rel="noopener" hidden>새 탭에서 열기 ↗</a>
+</header>
+
+<main>
+  <section id="home">
+    <div class="wrap">
+      <h2>보고 싶은 앱을 선택하세요</h2>
+      <p>카드를 클릭하면 이 화면 안에서 바로 열립니다.</p>
+      <div class="cards">
+        <a class="card" href="#./Weather/weather_step06/weather-app-integrated.html">
+          <span class="icon" aria-hidden="true">🌤️</span><strong>지역별 날씨</strong>
+          <span class="desc">현재 날씨, 24시간 그래프, 7일 예보, 도시 검색, 즐겨찾기</span>
+          <span class="go">열기 →</span>
+        </a>
+        <a class="card" href="#./Seoul_GoogleMaps_GPS_Navigation.html\Seoul_GoogleMaps_GPS_Navigation.html">
+          <span class="icon" aria-hidden="true">🗺️</span><strong>서울 길찾기</strong>
+          <span class="desc">Google 지도 기반 장소 검색, 경로 안내, 현재 위치</span>
+          <span class="go">열기 →</span>
+        </a>
+        <a class="card" href="./경복궁앱/Gyeongbokgoong.html">
+          <span class="icon" aria-hidden="true">🏯</span><strong>경복궁 문화유산 탐방</strong>
+          <span class="desc">궁궐 소개, 영상, 음악, 사진 갤러리</span>
+          <span class="go">열기 →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+  <div id="viewer" hidden></div>
+</main>
+
+<script>
+  // 파일 이름을 바꾸면 여기도 똑같이 바꿔야 합니다 (GitHub Pages는 대소문자를 구분).
+  const APPS = {
+    weather: { title: '지역별 날씨', file: 'weather-app-integrated.html' },
+    map:     { title: '서울 길찾기', file: 'Seoul_GoogleMaps_GPS_Navigation.html' },
+    palace:  { title: '경복궁 문화유산 탐방', file: 'Gyeongbokgoong.html' }
+  };
+  const $ = (id) => document.getElementById(id);
+
+  // 주소 끝의 #값에 따라 홈 또는 선택한 앱을 표시
+  function show() {
+    const key = location.hash.slice(1);
+    const app = Object.prototype.hasOwnProperty.call(APPS, key) ? APPS[key] : null;
+    const viewer = $('viewer');
+    viewer.textContent = ''; // 이전 앱을 제거 (재생 중인 영상·음악도 정지)
+    $('home').hidden = Boolean(app);
+    viewer.hidden = !app;
+    $('newtab').hidden = !app;
+    if (app) {
+      const frame = document.createElement('iframe');
+      frame.title = app.title;
+      frame.allow = 'geolocation; autoplay; encrypted-media; fullscreen; picture-in-picture';
+      frame.src = app.file;
+      viewer.appendChild(frame);
+      $('newtab').href = app.file;
+    }
+    document.querySelectorAll('nav a').forEach((a) => {
+      if (a.dataset.id === (app ? key : 'home')) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    document.title = app ? app.title + ' · 웹 앱 모음' : '웹 앱 모음 · 날씨 · 길찾기 · 경복궁';
+  }
+  window.addEventListener('hashchange', show);
+  show();
+</script>
+</body>
+</html>
